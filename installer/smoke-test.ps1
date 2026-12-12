@@ -22,6 +22,11 @@ try {
     # Only OS components should be visible to the installer and installed app.
     $env:Path="$env:SystemRoot\System32;$env:SystemRoot"
     Invoke-TestSetup
+    $version=(Get-Item $setup).VersionInfo.ProductVersion.Trim()
+    $extensionVersion=(Get-Content "$app\extension\manifest.json" -Raw | ConvertFrom-Json).version
+    if ($version -ne $extensionVersion -or (Get-ItemProperty $uninstall).DisplayVersion -ne $version) {
+        throw 'Setup, installed app and extension versions differ'
+    }
     $manifest=Get-Content "$app\native-host.json" -Encoding UTF8 -Raw | ConvertFrom-Json
     foreach($key in $keys) {
         if ((Get-Item $key).GetValue('') -ne "$app\native-host.json") {throw "Registration failed at $key"}
@@ -36,6 +41,9 @@ try {
     $tray=Start-Process -FilePath "$app\Chunklark.exe" -ArgumentList '--background' -WindowStyle Hidden -PassThru
     Start-Sleep -Seconds 2
     if ($tray.HasExited -or (Invoke-RestMethod "$base/health") -ne 'downloader-v1') {throw 'Tray startup failed'}
+    if (!(Invoke-WebRequest -UseBasicParsing "$base/").Content.Contains("Chunklark v$version")) {
+        throw 'Dashboard version mismatch'
+    }
     # Serve a short local audio track and make the installed Rust engine convert it.
     & "$app\ffmpeg.exe" -v error -f lavfi -i sine=duration=1 -c:a aac "$test\sample.m4a"
     if ($LASTEXITCODE) {throw 'Could not generate test audio'}

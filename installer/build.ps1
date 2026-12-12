@@ -20,8 +20,7 @@ try {
     $stage = "$root\target\installer"
     $ext = "$stage\extension"
     New-Item -ItemType Directory -Force -Path $ext | Out-Null
-    $version = (Get-Content Cargo.toml | Select-String '^version = "([\d.]+)"$').Matches[0].Groups[1].Value
-    if (!$version) { throw 'Missing Cargo version' }
+    $version = & "$PSScriptRoot\version.ps1" check
     # Link the MSVC runtime into both binaries, including the native host.
     $env:RUSTFLAGS = "$oldFlags -C target-feature=+crt-static".Trim()
     cargo build --release --locked --features desktop --target x86_64-pc-windows-msvc --target-dir target

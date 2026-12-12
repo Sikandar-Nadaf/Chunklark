@@ -74,7 +74,11 @@ fn route(req: &mut Request, state: &Shared) -> Result<(&'static str, String)> {
     ensure!(header("Host") == Some(host()), "Invalid host");
     if req.method() == &Method::Get {
         return Ok(match req.url() {
-            "/" => ("text/html", include_str!("../../../web/index.html").into()),
+            "/" => (
+                "text/html",
+                include_str!("../../../web/index.html")
+                    .replace("{{VERSION}}", env!("CARGO_PKG_VERSION")),
+            ),
             "/app.js" => (
                 "text/javascript",
                 include_str!("../../../web/app.js").into(),

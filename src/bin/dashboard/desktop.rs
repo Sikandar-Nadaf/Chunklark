@@ -165,7 +165,7 @@ pub fn run() -> Result<()> {
         if data.hIcon.is_null() {
             data.hIcon = LoadIconW(null_mut(), IDI_APPLICATION);
         }
-        let tip = wide("Chunklark");
+        let tip = wide(concat!("Chunklark v", env!("CARGO_PKG_VERSION")));
         data.szTip[..tip.len()].copy_from_slice(&tip);
         ensure!(
             Shell_NotifyIconW(NIM_ADD, &data) != 0,

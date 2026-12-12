@@ -4,6 +4,9 @@
 AppId=Chunklark.Desktop
 AppName=Chunklark
 AppVersion={#Version}
+VersionInfoVersion={#Version}.0
+VersionInfoProductVersion={#Version}.0
+VersionInfoProductTextVersion={#Version}
 AppPublisher=Chunklark
 AppPublisherURL=https://github.com/Sikandar-Nadaf/Chunklark
 DefaultDirName={localappdata}\Programs\Chunklark
