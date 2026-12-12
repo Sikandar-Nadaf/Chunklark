@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Fetchly",
+  "version": "0.8.0",
+  "description": "Download links, images, audio and videos with the local Rust download manager.",
+  "permissions": [
+    "downloads",
+    "contextMenus",
+    "storage",
+    "webRequest",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "all_frames": true,
+      "js": [
+        "source.js",
+        "quality.js",
+        "player.js",
+        "streams.js",
+        "titles.js",
+        "overlay.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
+}

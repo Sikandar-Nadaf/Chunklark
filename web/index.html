@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fetchly | Downloads</title><link rel="stylesheet" href="/app.css"><script defer src="/app.js"></script></head>
+<body>
+<main>
+<header><div class="brand" data-icon="download"></div><div><h1>Fetchly</h1><div class="sub" id="counts">Connecting...</div></div>
+<button class="primary" id="new"><i data-icon="plus"></i>New download</button></header>
+<section class="toolbar"><nav aria-label="Filter downloads"></nav><button class="quiet" id="clear">Clear done</button></section>
+<div id="list"></div>
+</main>
+<footer><span id="connection">Connecting</span><button class="quiet" id="refresh"><i data-icon="refresh"></i>Refresh</button></footer>
+<dialog><form>
+<header><div class="brand" data-icon="download"></div><div><h2>Download file</h2><div class="sub">Choose where to save this file.</div></div><button type="button" id="close" title="Close" data-icon="close"></button></header>
+<label id="sources" hidden>Detected streams<select></select></label>
+<label>File URL<input id="url" type="url" required placeholder="Paste a file or playlist URL" autocomplete="off"></label>
+<div class="preview"><i data-icon="film"></i><div><b id="preview">File</b><small id="host">Direct file or playlist</small></div><select aria-label="Download type" id="format"><option value="direct">Direct</option><option value="HLS">HLS</option><option value="DASH">DASH</option></select></div>
+<label>File name<input id="name" required maxlength="240" value="download"></label>
+<label for="folder">Save to</label>
+<div class="path"><i data-icon="folder"></i><input id="folder" readonly><button type="button" id="browse">Browse</button></div>
+<p class="sub" id="space"></p><p class="sub" id="note"></p>
+<div class="actions"><button type="button" id="cancel">Cancel</button><button id="save" value="save" title="Add to queue without starting">Save</button><button class="primary" value="add"><i data-icon="download"></i>Start download</button></div>
+</form></dialog>
+<div id="toast" role="alert" hidden></div>
+</body></html>

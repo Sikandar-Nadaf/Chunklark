@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fetchly · Save stream</title>
+<style>
+ body{background:#101827;color:#f1f5f9;font:16px/1.5 system-ui;margin:12vh auto;width:min(90%,640px)}
+ small{color:#5eead4;letter-spacing:2px} h1{margin:8px 0}
+ select,button{font:inherit;padding:10px 16px;border-radius:8px;border:0}
+ select,progress{width:100%;margin:12px 0;accent-color:#5eead4}
+ button{background:#5eead4;font-weight:600;cursor:pointer} button:disabled{opacity:.5}
+ p{color:#cbd5e1}
+</style>
+<small>FETCHLY</small>
+<h1>Save stream</h1>
+<label>Selected quality<select></select></label>
+<p>MP3 extraction requires an audio track. DASH video files exclude separate audio.</p>
+<p>Files go to your configured download folder. Keep this tab open. Start the same stream again to resume a paused download.</p>
+<progress value="0"></progress>
+<p role="status"></p>
+<button disabled>Download</button>
+<button hidden>Pause</button>
+<script src="save.js"></script>
