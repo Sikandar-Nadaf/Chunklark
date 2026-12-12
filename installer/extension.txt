@@ -1,0 +1,14 @@
+Connect Chunklark to Chrome or Edge
+
+1. Open chrome://extensions or edge://extensions in the browser.
+2. Turn on Developer mode and click Load unpacked.
+3. Select the extension folder shown when setup finishes. You can reopen it
+   from Start > Chunklark > Browser extension.
+4. Refresh any open video tabs. Hover over a video and click Download.
+
+If you already use the development extension, disable it first to avoid
+duplicate buttons. Remove the unpacked extension in your browser if you
+uninstall Chunklark.
+
+Click the Chunklark tray icon to open the dashboard. To exit, right-click
+it and choose Quit.

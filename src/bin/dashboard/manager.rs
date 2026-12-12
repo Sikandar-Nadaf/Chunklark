@@ -94,6 +94,13 @@ fn explorer_path(folder: &std::path::Path) -> Result<PathBuf> {
 }
 
 impl Manager {
+    #[cfg(all(windows, feature = "desktop"))]
+    pub(super) fn busy(&self) -> bool {
+        self.jobs
+            .iter()
+            .any(|job| matches!(job.state.as_str(), "Downloading" | "Pausing"))
+    }
+
     pub fn load() -> Result<Shared> {
         let root = chunklark::download_dir()?;
         let root = std::path::absolute(root)?;

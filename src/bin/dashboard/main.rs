@@ -1,10 +1,13 @@
+#![cfg_attr(all(windows, feature = "desktop"), windows_subsystem = "windows")]
 mod bridge;
+#[cfg(all(windows, feature = "desktop"))]
+mod desktop;
 mod manager;
 
 use anyhow::{Result, ensure};
 use manager::Shared;
 use serde_json::{Value, json};
-use std::{path::PathBuf, process::Command, thread};
+use std::thread;
 use tiny_http::{Header, Method, Request, Response, Server};
 
 fn host() -> &'static str {
@@ -20,33 +23,45 @@ fn host() -> &'static str {
     })
 }
 
+#[cfg(windows)]
 fn browse(state: &Shared) -> Result<Value> {
-    let mut cmd = Command::new("powershell.exe");
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x08000000);
+    use std::{ffi::OsString, os::windows::ffi::OsStringExt, ptr::null_mut};
+    use windows_sys::{
+        Win32::{System::Com::*, UI::Shell::*},
+        core::w,
+    };
+    // The request thread owns the dialog and balances its COM initialization.
+    let mut path = vec![0u16; 32768];
+    unsafe {
+        ensure!(
+            CoInitializeEx(null_mut(), COINIT_APARTMENTTHREADED as u32) >= 0,
+            "Cannot initialize folder picker"
+        );
+        let info = BROWSEINFOW {
+            lpszTitle: w!("Choose a download folder"),
+            ulFlags: BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE | BIF_EDITBOX,
+            ..Default::default()
+        };
+        let item = SHBrowseForFolderW(&info);
+        if item.is_null() {
+            CoUninitialize();
+            return Ok(json!({}));
+        }
+        let ok = SHGetPathFromIDListEx(item, path.as_mut_ptr(), path.len() as u32, 0);
+        CoTaskMemFree(item.cast());
+        CoUninitialize();
+        ensure!(ok != 0, "Choose a filesystem folder");
     }
-    let output = cmd
-        .args([
-            "-NoProfile",
-            "-STA",
-            "-Command",
-            r#"
- [Console]::OutputEncoding=[Text.Encoding]::UTF8
- Add-Type -AssemblyName System.Windows.Forms
- $dialog=New-Object System.Windows.Forms.FolderBrowserDialog
- $dialog.Description='Choose a download folder'
- if ($dialog.ShowDialog() -eq 'OK') { [Console]::Write($dialog.SelectedPath) }
- "#,
-        ])
-        .output()?;
-    ensure!(output.status.success(), "Could not open folder browser");
-    let path = String::from_utf8(output.stdout)?;
-    if path.is_empty() {
-        return Ok(json!({}));
-    }
-    state.lock().unwrap().add_folder(PathBuf::from(path))
+    let len = path.iter().position(|c| *c == 0).unwrap_or(path.len());
+    state
+        .lock()
+        .unwrap()
+        .add_folder(OsString::from_wide(&path[..len]).into())
+}
+
+#[cfg(not(windows))]
+fn browse(_: &Shared) -> Result<Value> {
+    anyhow::bail!("Folder selection requires Windows")
 }
 
 fn route(req: &mut Request, state: &Shared) -> Result<(&'static str, String)> {
@@ -107,9 +122,20 @@ fn serve(mut req: Request, state: &Shared) {
  ]{response.add_header(Header::from_bytes(key,value).unwrap());}
     let _ = req.respond(response);
 }
+#[cfg(all(windows, feature = "desktop"))]
+fn main() {
+    if let Err(error) = desktop::run() {
+        desktop::alert(&error.to_string());
+    }
+}
+#[cfg(not(all(windows, feature = "desktop")))]
 fn main() -> Result<()> {
-    let server = std::sync::Arc::new(Server::http(host()).map_err(|e| anyhow::anyhow!("{e}"))?);
-    let state = manager::Manager::load()?;
+    let server = Server::http(host()).map_err(|e| anyhow::anyhow!("{e}"))?;
+    listen(server, manager::Manager::load()?);
+    Ok(())
+}
+fn listen(server: Server, state: Shared) {
+    let server = std::sync::Arc::new(server);
     thread::spawn(bridge::expire);
     println!("Downloads at http://{}/", host());
     thread::scope(|scope| {
@@ -121,5 +147,4 @@ fn main() -> Result<()> {
             });
         }
     });
-    Ok(())
 }

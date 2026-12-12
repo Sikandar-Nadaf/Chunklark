@@ -49,7 +49,12 @@ pub fn convert(
     gaps: bool,
     audio: bool,
 ) -> Result<()> {
-    let mut command = Command::new("ffmpeg");
+    let bundled = std::env::current_exe()?.with_file_name("ffmpeg.exe");
+    let mut command = Command::new(if bundled.is_file() {
+        bundled
+    } else {
+        "ffmpeg".into()
+    });
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;

@@ -98,7 +98,45 @@ fn run() -> Result<chunklark::Outcome> {
         report,
     )
 }
+// Chromium derives the unpacked extension ID from its absolute UTF-16 path.
+#[cfg(windows)]
+fn write_manifest() -> Result<()> {
+    use sha2::{Digest, Sha256};
+    use std::os::windows::ffi::OsStrExt;
+    let exe = std::env::current_exe()?;
+    let folder = exe.parent().unwrap();
+    let extension = folder.join("extension");
+    ensure!(
+        extension.join("manifest.json").is_file(),
+        "Missing extension"
+    );
+    let bytes: Vec<u8> = extension
+        .as_os_str()
+        .encode_wide()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    let id: String = Sha256::digest(bytes)[..16]
+        .iter()
+        .flat_map(|b| [b >> 4, b & 15])
+        .map(|n| char::from(b'a' + n))
+        .collect();
+    let manifest = json!({"name":"local.chunklark.installed","description":"Chunklark native host",
+        "path":exe,"type":"stdio","allowed_origins":[format!("chrome-extension://{id}/")]});
+    std::fs::write(
+        folder.join("native-host.json"),
+        serde_json::to_vec_pretty(&manifest)?,
+    )?;
+    Ok(())
+}
+
 fn main() {
+    #[cfg(windows)]
+    if std::env::args().nth(1).as_deref() == Some("--write-manifest") {
+        if write_manifest().is_err() {
+            std::process::exit(1);
+        }
+        return;
+    }
     let event = match run() {
         Ok(result) => json!({"type":"complete","path":result.path,"skipped":result.skipped}),
         Err(error) => json!({"type":"error","message":format!("{error:#}")}),
