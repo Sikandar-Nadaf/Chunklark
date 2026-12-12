@@ -97,12 +97,12 @@ chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   return true;
 });
 
-const menuId="download-with-fetchly";
+const menuId="download-with-chunklark";
 chrome.runtime.onInstalled.addListener(()=>{
   chrome.contextMenus.removeAll(()=>{
     chrome.contextMenus.create({
       id:menuId,
-      title:"Download with Fetchly",
+      title:"Download with Chunklark",
       contexts:["link","image","audio","video"],
       targetUrlPatterns:["http://*/*","https://*/*"]
     });

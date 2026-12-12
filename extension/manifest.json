@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Fetchly",
-  "version": "0.8.0",
+  "name": "Chunklark",
+  "version": "0.9.0",
   "description": "Download links, images, audio and videos with the local Rust download manager.",
   "permissions": [
     "downloads",

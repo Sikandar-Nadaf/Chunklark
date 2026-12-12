@@ -10,7 +10,8 @@ use tiny_http::{Header, Method, Request, Response, Server};
 fn host() -> &'static str {
     static HOST: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     HOST.get_or_init(|| {
-        let port = std::env::var("FETCHLY_PORT")
+        let port = std::env::var("CHUNKLARK_PORT")
+            .or_else(|_| std::env::var("FETCHLY_PORT"))
             .or_else(|_| std::env::var("DOWNLOADER_PORT"))
             .ok()
             .and_then(|s| s.parse::<u16>().ok())

@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as playwright:
     fixture = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fixture)
     threading.Thread(target=fixture.serve_forever, daemon=True).start()
     app = subprocess.Popen(["target/debug/dashboard.exe"], env={
-        **os.environ, "FETCHLY_DIR": str(root / "output"), "FETCHLY_PORT": "47822"
+        **os.environ, "CHUNKLARK_DIR": str(root / "output"), "CHUNKLARK_PORT": "47822"
     })
     try:
         browser = playwright.chromium.launch(channel="msedge", headless=True)

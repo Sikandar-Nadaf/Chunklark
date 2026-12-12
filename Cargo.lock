@@ -82,6 +82,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6e4de3bc4ea267985becf712dc6d9eed8b04c953b3fcfb339ebc87acd9804901"
 
 [[package]]
+name = "chunklark"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "percent-encoding",
+ "reqwest",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tiny_http",
+]
+
+[[package]]
 name = "core-foundation"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -152,20 +166,6 @@ name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
-
-[[package]]
-name = "fetchly"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "percent-encoding",
- "reqwest",
- "roxmltree",
- "serde",
- "serde_json",
- "sha2",
- "tiny_http",
-]
 
 [[package]]
 name = "find-msvc-tools"

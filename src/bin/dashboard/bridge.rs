@@ -1,7 +1,7 @@
 //! Temporary handoff from the extension. The URL fragment is a one-use
 //! ticket, distinct from the random key the worker uses to service requests.
 use anyhow::{Context as _, Result, ensure};
-use fetchly::context::{Context, Headers};
+use chunklark::context::{Context, Headers};
 use serde_json::{Value, json};
 use std::{
     collections::HashMap,

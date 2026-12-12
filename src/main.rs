@@ -20,7 +20,7 @@ struct Job {
     direct: bool,
     representation: Option<String>,
     #[serde(default)]
-    headers: fetchly::context::Headers,
+    headers: chunklark::context::Headers,
 }
 
 fn read() -> Result<Value> {
@@ -41,25 +41,25 @@ fn send(value: Value) -> Result<()> {
     out.flush()?;
     Ok(())
 }
-fn run() -> Result<fetchly::Outcome> {
+fn run() -> Result<chunklark::Outcome> {
     let job: Job = serde_json::from_value(read()?)?;
-    let root = fetchly::download_dir()?;
+    let root = chunklark::download_dir()?;
     let paused = Arc::new(AtomicBool::new(false));
     let stop = paused.clone();
     thread::spawn(move || {
         let _ = read();
         stop.store(true, Ordering::Relaxed);
     });
-    let context = fetchly::context::Context {
+    let context = chunklark::context::Context {
         headers: job.headers,
         relay: None,
     };
     let stem = job
         .stem
         .as_deref()
-        .filter(|s| fetchly::valid_name(s))
+        .filter(|s| chunklark::valid_name(s))
         .unwrap_or("video");
-    let report = |p: fetchly::Progress| {
+    let report = |p: chunklark::Progress| {
         if send(json!({"type":"progress","done":p.done,"total":p.total,"message":p.message}))
             .is_err()
         {
@@ -67,10 +67,10 @@ fn run() -> Result<fetchly::Outcome> {
         }
     };
     if job.direct && job.audio {
-        let path = fetchly::direct::download(
+        let path = chunklark::direct::download(
             &job.url,
             &root,
-            fetchly::direct::Output {
+            chunklark::direct::Output {
                 name: &format!("{stem}.mp3"),
                 auto_name: false,
                 audio: true,
@@ -79,17 +79,17 @@ fn run() -> Result<fetchly::Outcome> {
             &paused,
             report,
         )?;
-        return Ok(fetchly::Outcome {
+        return Ok(chunklark::Outcome {
             path,
             skipped: 0,
             missing: 0,
         });
     }
-    fetchly::download_selected(
+    chunklark::download_selected(
         &job.url,
         &root,
         stem,
-        fetchly::Selection {
+        chunklark::Selection {
             representation: job.representation.as_deref(),
             audio: job.audio,
         },

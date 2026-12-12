@@ -35,13 +35,13 @@ struct Job {
     done: usize,
     total: usize,
     #[serde(default)]
-    lanes: Vec<fetchly::Lane>,
+    lanes: Vec<chunklark::Lane>,
     #[serde(default)]
     speed: f64,
     #[serde(skip)]
     stop: Arc<AtomicBool>,
     #[serde(skip)]
-    context: fetchly::context::Context,
+    context: chunklark::context::Context,
 }
 
 pub struct Manager {
@@ -95,7 +95,7 @@ fn explorer_path(folder: &std::path::Path) -> Result<PathBuf> {
 
 impl Manager {
     pub fn load() -> Result<Shared> {
-        let root = fetchly::download_dir()?;
+        let root = chunklark::download_dir()?;
         let root = std::path::absolute(root)?;
         fs::create_dir_all(root.join(".parts"))?;
         let file = root.join(".parts/history.json");
@@ -162,7 +162,7 @@ impl Manager {
         );
         let direct = data["direct"] == true;
         let name = data["name"].as_str().unwrap_or_default().trim();
-        ensure!(fetchly::valid_name(name), "Enter a valid filename");
+        ensure!(chunklark::valid_name(name), "Enter a valid filename");
         let audio = data["audio"] == true;
         let name = if audio {
             if name.to_ascii_lowercase().ends_with(".mp3") {
@@ -270,7 +270,7 @@ fn start(shared: &Shared, j: &mut Job) {
     let state = shared.clone();
     thread::spawn(move || {
         let clock = Mutex::new((Instant::now(), job.done));
-        let report = |p: fetchly::Progress| {
+        let report = |p: chunklark::Progress| {
             let mut manager = state.lock().unwrap();
             let Some(row) = manager.jobs.iter_mut().find(|r| r.id == job.id) else {
                 return;
@@ -291,10 +291,10 @@ fn start(shared: &Shared, j: &mut Job) {
             .unwrap()
             .to_string_lossy();
         let result = if job.direct {
-            fetchly::direct::download(
+            chunklark::direct::download(
                 &job.url,
                 &job.folder,
-                fetchly::direct::Output {
+                chunklark::direct::Output {
                     name: &job.name,
                     auto_name: job.auto_name,
                     audio: job.audio,
@@ -303,17 +303,17 @@ fn start(shared: &Shared, j: &mut Job) {
                 &job.stop,
                 report,
             )
-            .map(|path| fetchly::Outcome {
+            .map(|path| chunklark::Outcome {
                 path,
                 skipped: 0,
                 missing: 0,
             })
         } else {
-            fetchly::download_selected(
+            chunklark::download_selected(
                 &job.url,
                 &job.folder,
                 &stem,
-                fetchly::Selection {
+                chunklark::Selection {
                     representation: job.representation.as_deref(),
                     audio: job.audio,
                 },

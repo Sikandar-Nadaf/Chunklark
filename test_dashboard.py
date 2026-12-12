@@ -5,7 +5,7 @@ from contextlib import contextmanager
 
 @contextmanager
 def dashboard(folder):
-    app=subprocess.Popen(["target/debug/dashboard.exe"],env={**os.environ,"FETCHLY_DIR":str(folder)})
+    app=subprocess.Popen(["target/debug/dashboard.exe"],env={**os.environ,"CHUNKLARK_DIR":str(folder)})
     try:
         time.sleep(.45)
         assert app.poll() is None, "Stop the existing dashboard before running this test"

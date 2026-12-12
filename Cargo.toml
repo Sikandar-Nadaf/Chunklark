@@ -1,6 +1,6 @@
 [package]
 default-run = "dashboard"
-name = "fetchly"
+name = "chunklark"
 version = "0.1.0"
 edition = "2024"
 

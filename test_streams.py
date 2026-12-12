@@ -3,7 +3,7 @@ import os, threading, http.server, pathlib, tempfile, subprocess
 from playwright.sync_api import sync_playwright
 
 with tempfile.TemporaryDirectory() as folder:
-    os.environ["FETCHLY_DIR"]=folder
+    os.environ["CHUNKLARK_DIR"]=folder
     p=sync_playwright().start()
     def ffmpeg(*args):
         subprocess.run(["ffmpeg","-loglevel","error","-xerror",*args],cwd=folder,check=True)

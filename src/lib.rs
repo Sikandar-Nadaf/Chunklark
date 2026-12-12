@@ -26,19 +26,21 @@ use storage::Cache;
 
 /// Keep existing queues and resumable data in place across the rename.
 pub fn download_dir() -> Result<PathBuf> {
-    if let Some(dir) =
-        std::env::var_os("FETCHLY_DIR").or_else(|| std::env::var_os("DOWNLOADER_DIR"))
+    if let Some(dir) = std::env::var_os("CHUNKLARK_DIR")
+        .or_else(|| std::env::var_os("FETCHLY_DIR"))
+        .or_else(|| std::env::var_os("DOWNLOADER_DIR"))
     {
         return Ok(dir.into());
     }
     let downloads = PathBuf::from(std::env::var_os("USERPROFILE").context("Missing profile")?)
         .join("Downloads");
-    let old = downloads.join("Downloader");
-    Ok(if old.join(".parts").is_dir() {
-        old
-    } else {
-        downloads.join("Fetchly")
-    })
+    for name in ["Chunklark", "Downloader", "Fetchly"] {
+        let folder = downloads.join(name);
+        if folder.join(".parts").is_dir() {
+            return Ok(folder);
+        }
+    }
+    Ok(downloads.join("Chunklark"))
 }
 
 pub struct Progress {

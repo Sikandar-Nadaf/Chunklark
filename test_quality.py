@@ -41,7 +41,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
     server=http.server.ThreadingHTTPServer(("127.0.0.1",0),Handler)
     base=f"http://127.0.0.1:{server.server_port}/"
     threading.Thread(target=server.serve_forever,daemon=True).start()
-    app=subprocess.Popen(["target/debug/dashboard.exe"],env={**os.environ,"FETCHLY_DIR":str(root/"out"),"FETCHLY_PORT":"47822"})
+    app=subprocess.Popen(["target/debug/dashboard.exe"],env={**os.environ,"CHUNKLARK_DIR":str(root/"out"),"CHUNKLARK_PORT":"47822"})
     try:
         browser=p.chromium.launch_persistent_context("",channel="msedge",headless=True,
             args=[f"--disable-extensions-except={extension}",f"--load-extension={extension}"])

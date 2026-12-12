@@ -20,7 +20,7 @@ save.onclick = () => {
   progress.value = 0;
   statusLine.textContent = "Loading playlist in Rust...";
   try {
-    const port = chrome.runtime.connectNative("local.fetchly");
+    const port = chrome.runtime.connectNative("local.chunklark");
     active = port;
     port.onDisconnect.addListener(() => {
       const error = chrome.runtime.lastError?.message;
